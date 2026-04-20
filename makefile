@@ -1,10 +1,10 @@
 NAME     = Gomoku
 
-CXX      = g++
-CXXFLAGS = -std=c++17 -O2 -Wall -I/usr/local/include
-LIBS     = -L/usr/local/lib -lsfml-graphics -lsfml-window -lsfml-system
+CXX      = c++
+CXXFLAGS = -std=c++17 -O2 -Wall -I/home/yoyahya/Desktop/Gomoku/sfml/include
+LIBS     = -L/home/yoyahya/Desktop/Gomoku/sfml/lib -lsfml-graphics -lsfml-window -lsfml-system
 
-SRCS     = main.cpp
+SRCS     = main.cpp Board.cpp Game.cpp GameRender.cpp Button.cpp
 OBJS     = $(SRCS:.cpp=.o)
 
 all: $(NAME)
@@ -24,3 +24,6 @@ fclean: clean
 re: fclean all
 
 .PHONY: all clean fclean re
+
+# export LD_LIBRARY_PATH=/home/yoyahya/Desktop/Gomoku/sfml/lib:$LD_LIBRARY_PATH
+# ./Gomoku
