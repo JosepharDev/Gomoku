@@ -17,18 +17,24 @@ private:
     Button restartBtn;
     Button suggestBtn;
     Button modeBtn;
+    Button openingRuleBtn;
+    Button swapActionBtn;
 
     // ✅ callbacks belong here
     std::function<void()> onRestart;
     std::function<void()> onToggleMode;
     std::function<void()> onSuggestMove;
+    std::function<void()> onCycleOpeningRule;
+    std::function<void()> onSwapAction;
 
 public:
     GameRenderer(sf::RenderWindow& win,
                  const Game& g,
                  std::function<void()> restart,
                  std::function<void()> toggleMode,
-                 std::function<void()> suggestMove);
+                 std::function<void()> suggestMove,
+                 std::function<void()> cycleOpeningRule,
+                 std::function<void()> swapAction);
 
     void drawBoard();
     void drawStones();

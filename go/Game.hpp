@@ -13,6 +13,13 @@ public:
         PVAI
     };
 
+    enum OpeningRule {
+        STANDARD,
+        PRO,
+        SWAP,
+        SWAP2
+    };
+
     Game();
 
     bool playMove(int x, int y);
@@ -25,6 +32,13 @@ public:
 
     State getState() const;
     Mode getMode() const;
+    OpeningRule getOpeningRule() const;
+
+    void cycleOpeningRule();
+    bool canChangeOpeningRule() const;
+    bool canUseSwapAction() const;
+    bool useSwapAction();
+    int getMoveCount() const;
 
     void toggleMode();
     void reset();
@@ -34,5 +48,11 @@ private:
     Board::Cell currentPlayer;
     State state;
     Mode mode;
+    OpeningRule openingRule;
     Board::Cell winner;
+    int moveCount;
+    bool swapUsedAt3;
+    bool swapUsedAt5;
+
+    bool isMoveAllowedByOpeningRule(int x, int y) const;
 };

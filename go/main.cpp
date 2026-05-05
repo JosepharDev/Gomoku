@@ -31,7 +31,15 @@ int main() {
         game.playMove(sx, sy);
     };
 
-    GameRenderer renderer(window, game, restart, toggleMode, suggestMove);
+    auto cycleOpeningRule = [&]() {
+        game.cycleOpeningRule();
+    };
+
+    auto swapAction = [&]() {
+        game.useSwapAction();
+    };
+
+    GameRenderer renderer(window, game, restart, toggleMode, suggestMove, cycleOpeningRule, swapAction);
 
     while (window.isOpen()) {
         sf::Event event;
@@ -56,7 +64,7 @@ int main() {
 
                             auto [ax, ay] = ai.findBestMove(
                                 game.getBoard(),
-                                Board::WHITE
+                                game.getCurrentPlayer()
                             );
 
                             game.playMove(ax, ay);

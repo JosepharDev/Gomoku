@@ -4,11 +4,15 @@ GameRenderer::GameRenderer(sf::RenderWindow& win,
                            const Game& g,
                            std::function<void()> restart,
                            std::function<void()> toggleMode,
-                           std::function<void()> suggestMove)
+                   std::function<void()> suggestMove,
+                   std::function<void()> cycleOpeningRule,
+                   std::function<void()> swapAction)
     : window(win), game(g),
       onRestart(restart),
       onToggleMode(toggleMode),
-      onSuggestMove(suggestMove)
+    onSuggestMove(suggestMove),
+    onCycleOpeningRule(cycleOpeningRule),
+    onSwapAction(swapAction)
 {
     cellSize = 800.0f / (Board::SIZE - 1);
     fontLoaded = font.loadFromFile("assets/font.ttf");
@@ -29,6 +33,18 @@ GameRenderer::GameRenderer(sf::RenderWindow& win,
         {900, 170}, {160, 40},
         "PvP / PvAI",
         [&]() { if (onToggleMode) onToggleMode(); }
+    );
+
+    openingRuleBtn.init(font,
+        {900, 360}, {250, 40},
+        "Opening Rule",
+        [&]() { if (onCycleOpeningRule) onCycleOpeningRule(); }
+    );
+
+    swapActionBtn.init(font,
+        {900, 410}, {250, 40},
+        "Use Swap",
+        [&]() { if (onSwapAction) onSwapAction(); }
     );
 }
 
@@ -126,9 +142,89 @@ void GameRenderer::handleUI(sf::Vector2i mousePos, bool clicked) {
     restartBtn.handleEvent(mousePos, clicked);
     suggestBtn.handleEvent(mousePos, clicked);
     modeBtn.handleEvent(mousePos, clicked);
+    openingRuleBtn.handleEvent(mousePos, clicked);
+    if (game.canUseSwapAction())
+        swapActionBtn.handleEvent(mousePos, clicked);
 }
 void GameRenderer::drawUI() {
     restartBtn.draw(window);
     suggestBtn.draw(window);
     modeBtn.draw(window);
+    openingRuleBtn.draw(window);
+    if (game.canUseSwapAction())
+        swapActionBtn.draw(window);
+
+    if (!fontLoaded)
+        return;
+
+    const Board& board = game.getBoard();
+
+    sf::Text captureTitle;
+    captureTitle.setFont(font);
+    captureTitle.setCharacterSize(24);
+    captureTitle.setFillColor(sf::Color::Black);
+    captureTitle.setString("Captures");
+    captureTitle.setPosition(900, 250);
+    window.draw(captureTitle);
+
+    sf::Text blackCapture;
+    blackCapture.setFont(font);
+    blackCapture.setCharacterSize(20);
+    blackCapture.setFillColor(sf::Color::Black);
+    blackCapture.setString("Black: " + std::to_string(board.getCapture(Board::BLACK)) + " / 10");
+    blackCapture.setPosition(900, 285);
+    window.draw(blackCapture);
+
+    sf::Text whiteCapture;
+    whiteCapture.setFont(font);
+    whiteCapture.setCharacterSize(20);
+    whiteCapture.setFillColor(sf::Color::Black);
+    whiteCapture.setString("White: " + std::to_string(board.getCapture(Board::WHITE)) + " / 10");
+    whiteCapture.setPosition(900, 315);
+    window.draw(whiteCapture);
+
+    sf::Text openingRule;
+    openingRule.setFont(font);
+    openingRule.setCharacterSize(20);
+    openingRule.setFillColor(sf::Color::Black);
+    std::string openingRuleName = "Standard";
+    switch (game.getOpeningRule()) {
+        case Game::STANDARD:
+            openingRuleName = "Standard";
+            break;
+        case Game::PRO:
+            openingRuleName = "Pro";
+            break;
+        case Game::SWAP:
+            openingRuleName = "Swap";
+            break;
+        case Game::SWAP2:
+            openingRuleName = "Swap2";
+            break;
+    }
+    openingRule.setString("Opening: " + openingRuleName);
+    openingRule.setPosition(900, 460);
+    window.draw(openingRule);
+
+    sf::Text openingHint;
+    openingHint.setFont(font);
+    openingHint.setCharacterSize(16);
+    openingHint.setFillColor(sf::Color::Black);
+    std::string hint = "Rule can be changed only before move 1";
+    if (game.getOpeningRule() == Game::PRO) {
+        if (game.getMoveCount() == 0)
+            hint = "Pro: Black must play center on first move";
+        else if (game.getMoveCount() == 2)
+            hint = "Pro: Black third move must be outside center 5x5";
+        else
+            hint = "Pro opening constraints completed";
+    } else if (game.getOpeningRule() == Game::SWAP || game.getOpeningRule() == Game::SWAP2) {
+        if (game.canUseSwapAction())
+            hint = "Swap window active: click Use Swap to invert colors";
+        else
+            hint = "Swap rules enabled (PvP only for swap action)";
+    }
+    openingHint.setString(hint);
+    openingHint.setPosition(900, 490);
+    window.draw(openingHint);
 }
